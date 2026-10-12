@@ -7,10 +7,11 @@ the five functional blocks to minimize peak die temperature.
 Optimization problem (epigraph form):
     minimize   t
     subject to A θ - B q = 0
-               θ_i - t ≤ 0,     i = 1 .. N²
-              -θ_i - t ≤ 0,     i = 1 .. N²
+               θ_i - t ≤ 0,         i = 1 .. N²
+              -θ_i - t ≤ 0,         i = 1 .. N²
                Σ_j q_j = P_max
-               q_j ≥ 0,         j = 1 .. 5
+               q_core ≥ 0.10 W,     j = 1 .. 4  (prevents core shutdown)
+               q_L2   ≥ 0.30 W                  (realistic architectural lower bound)
                t ≥ 0
 
 Decision vector:
@@ -91,9 +92,10 @@ def solve_lp(
     b_ub = np.zeros(2 * n_nodes, dtype=float)
 
     # 3. Variable bounds:
-    # q_j ≥ 0 (5), θ_i unconstrained (1600), t ≥ 0 (1)
+    # q_core_j ≥ 0.10 W (cores 0..3), q_L2 ≥ 0.30 W (L2 cache), θ_i unconstrained, t ≥ 0
     bounds = (
-        [(0.0, None)] * num_blocks
+        [(0.10, None)] * 4
+        + [(0.30, None)]
         + [(None, None)] * n_nodes
         + [(0.0, None)]
     )

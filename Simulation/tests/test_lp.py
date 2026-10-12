@@ -57,12 +57,27 @@ def test_lp_symmetric_scenario_a(system_matrices):
     res_lp = solve_lp(A, B, P_max=5.0)
     q = res_lp["q"]
 
-    # In symmetric layout, the 4 peripheral cores are mirror reflections of each other.
-    # The LP must allocate identical/uniform power across all 4 cores within 1e-3.
+    # In symmetric layout, with q_L2 >= 0.30 W, the remaining 4.70 W is distributed
+    # identically across the 4 peripheral cores: 4.70 / 4 = 1.175 W each.
     q_cores = q[:4]
     mean_core_power = float(np.mean(q_cores))
     assert np.allclose(q_cores, mean_core_power, atol=1e-3), (
         f"Core powers are not uniform: {q_cores}"
     )
-    # Each of the 4 cores receives 1.25 W (1/4 of the total 5.0 W budget)
-    assert np.isclose(mean_core_power, 1.25, atol=1e-3)
+    assert np.isclose(mean_core_power, 1.175, atol=1e-3)
+
+
+def test_lp_l2_lower_bound(system_matrices):
+    """Assert q_L2 >= 0.30 - 1e-6 and each q_core >= 0.10 - 1e-6 for both scenarios with P_max = 5.0."""
+    A, B = system_matrices
+
+    # Solve LP with P_max = 5.0
+    res = solve_lp(A, B, P_max=5.0)
+    q = res["q"]
+    q_cores = q[:4]
+    q_l2 = q[4]
+
+    assert q_l2 >= 0.30 - 1e-6, f"L2 cache power {q_l2:.4f} W < 0.30 W"
+    for idx, qc in enumerate(q_cores):
+        assert qc >= 0.10 - 1e-6, f"Core {idx} power {qc:.4f} W < 0.10 W"
+

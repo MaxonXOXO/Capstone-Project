@@ -88,12 +88,12 @@ Matches the discrete sparse direct solver to machine precision ($< 10^{-10}$).
 
 | Scenario | Operating State | Uniform Peak (K) | LP Peak (K) | Reduction (K) | LP Powers $q_0 \dots q_4$ (W) |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Scenario A** | All 4 cores active (symmetric) | 325.18 | 320.37 | **4.81** | `[1.250, 1.250, 1.250, 1.250, 0.000]` |
-| **Scenario B** | Cores 0 & 1 active, 2 & 3 idle | 328.65 | 320.37 | **8.28** | `[1.250, 1.250, 1.250, 1.250, 0.000]` |
+| **Scenario A** | All 4 cores active (symmetric) | 325.18 | 322.86 | **2.31** | `[1.175, 1.175, 1.175, 1.175, 0.300]` |
+| **Scenario B** | Cores 0 & 1 active, 2 & 3 idle | 328.65 | 322.86 | **5.79** | `[1.175, 1.175, 1.175, 1.175, 0.300]` |
 
 ### Physical Insights
 - **Thermal Heat-Sink Proximity**: The 4 cores reside adjacent to the cooler ambient perimeter ($x, y$ boundaries), whereas the central L2 cache has the longest conduction distance to the sink.
-- **Optimal Redistribution**: The LP moves power **away** from the central L2 cache toward the four peripheral cores, lowering peak temperature by up to **8.28 K** in Scenario B.
+- **Architectural Lower Bound**: With realistic lower bounds ($q_{\text{L2}} \ge 0.30\text{ W}$, $q_{\text{core}} \ge 0.10\text{ W}$), the LP allocates $0.300\text{ W}$ to L2 and shares the remaining $4.700\text{ W}$ evenly across the four cores ($1.175\text{ W}$ each), lowering peak temperature by up to **5.79 K** in Scenario B.
 - **Linear Scaling**: Peak temperature rise scales linearly with $P_{\max}$ ($8.37\text{ K/W}$ under LP optimization vs. $10.40\text{ K/W}$ under uniform power).
 
 ---

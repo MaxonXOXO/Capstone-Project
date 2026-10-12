@@ -390,11 +390,11 @@ def main() -> None:
     # Current solved data
     current_state = {
         "theta": np.zeros((N, N)),
-        "q": np.array([1.25, 1.25, 1.25, 1.25, 0.0]),
+        "q": np.array([1.175, 1.175, 1.175, 1.175, 0.30]),
         "uniform_q": np.array([1.0, 1.0, 1.0, 1.0, 1.0]),
         "peak_uniform": 325.18,
-        "peak_lp": 320.37,
-        "reduction": 4.80,
+        "peak_lp": 322.86,
+        "reduction": 2.31,
         "lp_time": 0.005,
         "is_lp": True,
         "is_animating": False,
