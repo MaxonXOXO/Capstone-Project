@@ -623,14 +623,24 @@ def main() -> None:
             rebuild_view_canvas()
 
         # 2. Update Bar Chart
-        q_curr = current_state["q"]
         q_unif = current_state["uniform_q"]
+        q_lp = current_state["q_lp"]
+        is_lp_active = current_state["is_lp"]
+
         for rect, val in zip(bars_uniform, q_unif):
             rect.set_height(val)
-        for rect, val in zip(bars_lp, q_curr):
+            rect.set_alpha(0.4 if is_lp_active else 1.0)
+            rect.set_linewidth(2.0 if not is_lp_active else 0.8)
+        for rect, val in zip(bars_lp, q_lp):
             rect.set_height(val)
+            rect.set_alpha(1.0 if is_lp_active else 0.4)
+            rect.set_linewidth(2.0 if is_lp_active else 0.8)
 
-        max_val = max(float(np.max(q_unif)), float(np.max(q_curr)), 1.5)
+        active_tag = "LP-OPTIMAL" if is_lp_active else "UNIFORM BASELINE"
+        p_val_num = float(p_budget_var.get())
+        ax_bar.set_title(f"Power Allocation — Displaying: {active_tag} (Total: {p_val_num:.2f} W)", fontsize=10, fontweight="bold")
+
+        max_val = max(float(np.max(q_unif)), float(np.max(q_lp)), 1.5)
         ax_bar.set_ylim(0, max_val * 1.25)
         canvas_bar.draw_idle()
 
@@ -639,10 +649,11 @@ def main() -> None:
         results_text.delete("1.0", "end")
         summary_str = (
             f"=== LIVE METRICS ===\n\n"
+            f"DISPLAYING:      {active_tag}\n"
             f"Peak (uniform):  {current_state['peak_uniform']:>8.2f} K\n"
             f"Peak (LP):       {current_state['peak_lp']:>8.2f} K\n"
-            f"Reduction:       {current_state['reduction']:>8.2f} K\n"
-            f"Sum of powers:   {float(np.sum(current_state['q'])):>8.4f} W\n"
+            f"Reduction (ΔT):  {current_state['reduction']:>8.2f} K\n"
+            f"Active powers:   {float(np.sum(current_state['q'])):>8.4f} W\n"
             f"LP solve time:   {current_state['lp_time']:>8.4f} s\n"
             f"Simulated time:  {str(current_state['sim_time']):>8}\n\n"
             f"STATUS:\n"
@@ -685,13 +696,13 @@ def main() -> None:
         current_state["lp_time"] = lp_time
         current_state["sim_time"] = "Steady"
 
-        status_var.set("Optimal" if lp_res["success"] else "Infeasible")
-
         if current_state["is_lp"]:
+            status_var.set("Optimal (LP Active)" if lp_res["success"] else "Infeasible")
             current_state["theta"] = theta_lp
             current_state["q"] = q_lp
             update_displays(theta_lp, title_suffix="(LP-Optimal)")
         else:
+            status_var.set("Uniform Baseline Active")
             current_state["theta"] = theta_uniform
             current_state["q"] = q_uniform
             update_displays(theta_uniform, title_suffix="(Uniform)")
@@ -703,6 +714,8 @@ def main() -> None:
         solve_current()
 
     def on_scenario_change() -> None:
+        scen = scenario_var.get()
+        print(f"[GUI] Operating scenario switched to: {scen}")
         solve_current()
 
     def on_view_type_change() -> None:
@@ -736,10 +749,12 @@ def main() -> None:
 
     def on_run_lp() -> None:
         current_state["is_lp"] = True
+        print(f"[GUI] Display switched to LP-Optimal (Peak: {current_state['peak_lp']:.2f} K)")
         solve_current()
 
     def on_show_uniform() -> None:
         current_state["is_lp"] = False
+        print(f"[GUI] Display switched to Uniform Baseline (Peak: {current_state['peak_uniform']:.2f} K)")
         solve_current()
 
     def on_animate_transient() -> None:
